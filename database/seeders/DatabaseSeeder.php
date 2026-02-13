@@ -15,20 +15,31 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // Organization 1: Acme Corp (Pro plan)
-        $acme = Organization::factory()->create([
-            'name' => 'Acme Corp',
-            'plan' => 'pro',
-            'timezone' => 'America/New_York',
-            'api_token' => 'acme-api-token-' . str_repeat('x', 50),
-        ]);
+        $acme = Organization::firstOrCreate(
+            ['api_token' => 'acme-api-token-' . str_repeat('x', 50)],
+            [
+                'uuid' => (string) \Illuminate\Support\Str::uuid(),
+                'name' => 'Acme Corp',
+                'plan' => 'pro',
+                'timezone' => 'America/New_York',
+            ]
+        );
 
         // Organization 2: Globex Inc (Enterprise plan)
-        $globex = Organization::factory()->create([
-            'name' => 'Globex Inc',
-            'plan' => 'enterprise',
-            'timezone' => 'Europe/London',
-            'api_token' => 'globex-api-token-' . str_repeat('y', 48),
-        ]);
+        $globex = Organization::firstOrCreate(
+            ['api_token' => 'globex-api-token-' . str_repeat('y', 48)],
+            [
+                'uuid' => (string) \Illuminate\Support\Str::uuid(),
+                'name' => 'Globex Inc',
+                'plan' => 'enterprise',
+                'timezone' => 'Europe/London',
+            ]
+        );
+
+        // Skip seeding child data if orgs already had projects (re-run safe)
+        if ($acme->projects()->exists()) {
+            return;
+        }
 
         // Acme Projects
         $acmePayments = Project::factory()->create([
