@@ -67,13 +67,14 @@ class DatabaseSeeder extends Seeder
             'description' => 'Infrastructure and DevOps alerts',
         ]);
 
-        // Webhook Sources for each project
+        // Webhook Sources for each project (no signing_secret for easy demo testing)
         foreach ([$acmePayments, $acmeWeb, $globexApi, $globexInfra] as $project) {
             WebhookSource::factory()->create([
                 'project_id' => $project->id,
                 'source_key' => 'github-' . strtolower(str_replace(' ', '-', $project->name)),
                 'source_type' => 'github',
                 'name' => 'GitHub - ' . $project->name,
+                'signing_secret' => null,
             ]);
 
             WebhookSource::factory()->create([
@@ -81,6 +82,7 @@ class DatabaseSeeder extends Seeder
                 'source_key' => 'monitoring-' . strtolower(str_replace(' ', '-', $project->name)),
                 'source_type' => 'monitoring',
                 'name' => 'Monitoring - ' . $project->name,
+                'signing_secret' => null,
             ]);
         }
 
@@ -90,6 +92,7 @@ class DatabaseSeeder extends Seeder
             'source_key' => 'stripe-payments',
             'source_type' => 'stripe',
             'name' => 'Stripe Payments',
+            'signing_secret' => null,
         ]);
 
         // Subscribers
